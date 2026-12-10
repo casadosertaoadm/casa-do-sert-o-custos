@@ -29,6 +29,9 @@ const UNITS: Unit[] = ["kg", "g", "L", "ml", "un"];
 const CHARGES_KEY = "cds-aliquotas";
 const HISTORY_KEY = "cds-historico";
 
+// Fica relativo à base do deploy para a logo não quebrar em subdiretório do GitHub Pages.
+const logoSrc = `${import.meta.env.BASE_URL}logo.png`;
+
 interface Saved { id: string; date: string; product: string; yieldQty: number; margin: number; ingredients: Ingredient[]; charges: Charge[]; total: number }
 
 let seq = 0;
@@ -100,7 +103,7 @@ function Index() {
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-primary font-serif text-lg font-bold text-primary">CS</div>
+            <img src={logoSrc} alt="Casa do Sertão" className="h-12 w-12 shrink-0 object-contain" />
             <div className="min-w-0">
               <p className="truncate font-serif text-xl font-bold text-primary">Casa do Sertão</p>
               <p className="truncate text-xs text-muted-foreground">Calculadora de Custos</p>
