@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Cost math lives in src/lib/costs.ts with tests in src/test/costs.test.ts; UI only formats. Why: keeps pricing rules testable.
+- Calculator state, default tax rates and history use localStorage (no backend). Why: user asked for browser-only storage.
