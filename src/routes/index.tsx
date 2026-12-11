@@ -32,7 +32,7 @@ const HISTORY_KEY = "cds-historico";
 // Fica relativo à base do deploy para a logo não quebrar em subdiretório do GitHub Pages.
 const logoSrc = `${import.meta.env.BASE_URL}logo.png`;
 
-interface Saved { id: string; date: string; product: string; yieldQty: number; margin: number; ingredients: Ingredient[]; charges: Charge[]; total: number }
+interface Saved { id: string; date: string; product: string; yieldKg: number; margin: number; ingredients: Ingredient[]; charges: Charge[]; total: number }
 
 let seq = 0;
 const newIngredient = (): Ingredient => ({
@@ -45,7 +45,7 @@ const cardCls = "rounded-xl border border-border bg-card shadow-soft";
 
 function Index() {
   const [product, setProduct] = useState("");
-  const [yieldQty, setYieldQty] = useState(1);
+  const [yieldKg, setYieldKg] = useState(1);
   const [margin, setMargin] = useState(0);
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [charges, setCharges] = useState<Charge[]>(DEFAULT_CHARGES);
@@ -61,7 +61,7 @@ function Index() {
     } catch { /* ignore corrupt storage */ }
   }, []);
 
-  const s = useMemo(() => summarize(ingredients, charges, yieldQty, margin), [ingredients, charges, yieldQty, margin]);
+  const s = useMemo(() => summarize(ingredients, charges, yieldKg, margin), [ingredients, charges, yieldKg, margin]);
 
   const update = (id: string, patch: Partial<Ingredient>) =>
     setIngredients((list) => list.map((i) => {
@@ -78,18 +78,18 @@ function Index() {
 
   const saveDefaults = () => { localStorage.setItem(CHARGES_KEY, JSON.stringify(charges)); toast.success("Alíquotas salvas como padrão"); };
 
-  const clear = () => { setProduct(""); setYieldQty(1); setMargin(0); setIngredients([newIngredient()]); toast("Cálculo limpo"); };
+  const clear = () => { setProduct(""); setYieldKg(1); setMargin(0); setIngredients([newIngredient()]); toast("Cálculo limpo"); };
 
   const saveHistory = () => {
     if (!product.trim()) { toast.error("Informe o nome do produto"); return; }
-    const item: Saved = { id: `${Date.now()}`, date: new Date().toLocaleString("pt-BR"), product, yieldQty, margin, ingredients, charges, total: s.total };
+    const item: Saved = { id: `${Date.now()}`, date: new Date().toLocaleString("pt-BR"), product, yieldKg, margin, ingredients, charges, total: s.total };
     const next = [item, ...history].slice(0, 50);
     setHistory(next); localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
     toast.success("Produto salvo no histórico");
   };
 
   const load = (h: Saved) => {
-    setProduct(h.product); setYieldQty(h.yieldQty); setMargin(h.margin); setIngredients(h.ingredients); setCharges(h.charges);
+    setProduct(h.product); setYieldKg(h.yieldKg || 1); setMargin(h.margin); setIngredients(h.ingredients); setCharges(h.charges);
     toast(`"${h.product}" carregado`); window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const removeHistory = (id: string) => {
@@ -120,8 +120,8 @@ function Index() {
             <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
               <div className="space-y-1.5"><Label htmlFor="product">Nome do produto final</Label>
                 <Input id="product" value={product} onChange={(e) => setProduct(e.target.value)} placeholder="Ex: Doce de goiaba 500g" /></div>
-              <div className="space-y-1.5"><Label htmlFor="yield">Rendimento (unidades)</Label>
-                <Input id="yield" type="number" min={1} value={yieldQty || ""} onChange={(e) => setYieldQty(num(e.target.value))} /></div>
+              <div className="space-y-1.5"><Label htmlFor="yield">Rendimento (kg)</Label>
+                <Input id="yield" type="text" inputMode="decimal" value={yieldKg || ""} placeholder="Ex: 2,4" aria-label="Rendimento em kg" onChange={(e) => setYieldKg(num(e.target.value))} /></div>
             </div>
 
             <div className="mt-6 space-y-3">
@@ -212,9 +212,9 @@ function Index() {
             <div className="bg-primary p-5 text-primary-foreground">
               <p className="flex items-center gap-2 text-sm opacity-80"><Receipt className="h-4 w-4" /> Resumo financeiro</p>
               <p className="mt-1 truncate font-serif text-lg">{product || "Produto sem nome"}</p>
-              <p className="mt-4 text-xs opacity-80">Custo real total</p>
-              <p className="font-serif text-4xl font-bold">{brl(s.total)}</p>
-              {s.yieldQty > 1 && <p className="mt-1 text-sm opacity-90">{brl(s.perUnit)} por unidade ({s.yieldQty} un)</p>}
+              <p className="mt-4 text-xs opacity-80">Custo real por kg</p>
+              <p className="font-serif text-4xl font-bold">{brl(s.perKg)}<span className="ml-1 text-lg font-semibold opacity-90">/kg</span></p>
+              <p className="mt-3 text-sm opacity-90">Custo real total do lote: {brl(s.total)} em {s.yieldKg.toLocaleString("pt-BR")} kg</p>
             </div>
             <div className="space-y-4 p-5 text-sm">
               <Row label="Custo bruto dos insumos" value={brl(s.materials)} pct={s.total ? (s.materials / s.total) * 100 : 0} strong />
@@ -227,8 +227,8 @@ function Index() {
               <div className="rounded-lg bg-muted p-3">
                 <Label htmlFor="margin" className="text-xs">Margem de lucro desejada (%)</Label>
                 <Input id="margin" type="number" min={0} value={margin || ""} placeholder="Ex: 60" className="mt-1.5 bg-card" onChange={(e) => setMargin(num(e.target.value))} />
-                <p className="mt-3 text-xs text-muted-foreground">Preço de venda sugerido (por unidade)</p>
-                <p className="font-serif text-2xl font-bold text-primary">{brl(s.suggestedPrice)}</p>
+                <p className="mt-3 text-xs text-muted-foreground">Preço de venda sugerido (por kg)</p>
+                <p className="font-serif text-2xl font-bold text-primary">{brl(s.suggestedPriceKg)}<span className="ml-1 text-sm font-semibold text-muted-foreground">/kg</span></p>
               </div>
               <div className="no-print grid grid-cols-2 gap-2">
                 <Button variant="outline" onClick={clear}><Eraser /> Limpar</Button>

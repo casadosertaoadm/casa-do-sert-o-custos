@@ -43,18 +43,20 @@ export function ingredientCost(i: Pick<Ingredient, "purchaseUnit" | "purchaseQty
   return round4((i.purchasePrice / totalBase) * i.usedQty * u.factor);
 }
 
-export function summarize(ingredients: Ingredient[], charges: Charge[], yieldQty: number, margin: number) {
+/** Rendimento em kg; custo por kg = custo real total do lote / rendimento. */
+export function summarize(ingredients: Ingredient[], charges: Charge[], yieldKg: number, margin: number) {
   const materials = round4(ingredients.reduce((s, i) => s + ingredientCost(i), 0));
   const chargeLines = charges
     .filter((c) => c.enabled && c.rate > 0)
     .map((c) => ({ ...c, value: round4((materials * c.rate) / 100) }));
   const chargesTotal = round4(chargeLines.reduce((s, c) => s + c.value, 0));
   const total = round4(materials + chargesTotal);
-  const y = yieldQty > 0 ? yieldQty : 1;
-  const perUnit = round4(total / y);
+  // Rendimento 0 ou vazio não divide por zero: o custo por kg cai no do lote inteiro.
+  const kg = yieldKg > 0 ? yieldKg : 1;
+  const perKg = round4(total / kg);
   const m = margin > 0 ? margin : 0;
-  const suggestedPrice = round4(perUnit * (1 + m / 100));
-  return { materials, chargeLines, chargesTotal, total, perUnit, suggestedPrice, yieldQty: y };
+  const suggestedPriceKg = round4(perKg * (1 + m / 100));
+  return { materials, chargeLines, chargesTotal, total, perKg, suggestedPriceKg, yieldKg: kg };
 }
 
 export const DEFAULT_CHARGES: Charge[] = [
