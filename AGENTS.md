@@ -31,3 +31,5 @@ use the editor.
 
 - Cost math lives in src/lib/costs.ts with tests in src/test/costs.test.ts; UI only formats. Why: keeps pricing rules testable.
 - Calculator state, default tax rates and history use localStorage (no backend). Why: user asked for browser-only storage.
+- Prerender only explicitly listed public routes; keep automatic discovery disabled. Why: browser-only state must never be captured into shared HTML.
+- GitHub Pages builds use GITHUB_PAGES=true, a shared Vite/router base and dist/client; run scripts/prepare-pages.mjs before upload. Why: Pages cannot execute the server bundle and needs subdirectory-safe assets plus a generated fallback.

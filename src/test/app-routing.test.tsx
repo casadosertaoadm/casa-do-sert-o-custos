@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { createRouter, rootRouteId } from "@tanstack/react-router";
+import { createMemoryHistory, createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
@@ -13,5 +13,17 @@ describe("App routing", () => {
     const matches = router.matchRoutes("/");
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+  });
+  it("matches the calculator in the GitHub Pages repository subdirectory", () => {
+    const router = createRouter({
+      routeTree,
+      basepath: "/calculadora-custos-casa-do-sertao/",
+      history: createMemoryHistory({ initialEntries: ["/calculadora-custos-casa-do-sertao/"] }),
+      context: { queryClient: new QueryClient() },
+    });
+
+    const matches = router.matchRoutes(router.latestLocation);
+
+    expect(matches.at(-1)?.routeId).toBe("/");
   });
 });
