@@ -31,7 +31,7 @@ npm run dev
 ## Publicação no GitHub Pages
 
 O workflow `.github/workflows/deploy.yml` publica automaticamente a branch `main`
-em `https://casadosertaoadm.github.io/calculadora-custos-casa-do-sertao/`.
+em `https://casadosertaoadm.github.io/casa-do-sert-o-custos/`.
 No repositório do GitHub, selecione **Settings → Pages → Source → GitHub Actions**.
 
 A publicação usa Node.js 20 atualizado (20.19 ou superior), roda os testes e

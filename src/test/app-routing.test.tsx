@@ -17,8 +17,8 @@ describe("App routing", () => {
   it("matches the calculator in the GitHub Pages repository subdirectory", () => {
     const router = createRouter({
       routeTree,
-      basepath: "/calculadora-custos-casa-do-sertao/",
-      history: createMemoryHistory({ initialEntries: ["/calculadora-custos-casa-do-sertao/"] }),
+      basepath: "/casa-do-sert-o-custos/",
+      history: createMemoryHistory({ initialEntries: ["/casa-do-sert-o-custos/"] }),
       context: { queryClient: new QueryClient() },
     });
 

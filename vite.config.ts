@@ -10,7 +10,7 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 const githubPages = process.env["GITHUB_PAGES"] === "true";
-const base = githubPages ? "/calculadora-custos-casa-do-sertao/" : "/";
+const base = githubPages ? "/casa-do-sert-o-custos/" : "/";
 
 export default defineConfig({
   vite: { base },

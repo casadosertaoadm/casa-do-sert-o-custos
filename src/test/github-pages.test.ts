@@ -8,7 +8,7 @@ describe("publicação estática", () => {
   it("gera fallback idêntico e preserva os arquivos da marca", () => {
     const dir = mkdtempSync(join(tmpdir(), "cds-pages-"));
     try {
-      const html = '<html><body>Casa do Sertão<script src="/calculadora-custos-casa-do-sertao/assets/app.js"></script></body></html>';
+      const html = '<html><body>Casa do Sertão<script src="/casa-do-sert-o-custos/assets/app.js"></script></body></html>';
       writeFileSync(join(dir, "index.html"), html);
       writeFileSync(join(dir, "logo.png"), "logo original");
       writeFileSync(join(dir, "favicon.png"), "favicon original");
