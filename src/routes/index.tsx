@@ -45,7 +45,8 @@ const cardCls = "rounded-xl border border-border bg-card shadow-soft";
 
 function Index() {
   const [product, setProduct] = useState("");
-  const [yieldKg, setYieldKg] = useState(1);
+  const [yieldInput, setYieldInput] = useState("1");
+  const yieldKg = num(yieldInput);
   const [margin, setMargin] = useState(0);
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [charges, setCharges] = useState<Charge[]>(DEFAULT_CHARGES);
@@ -78,7 +79,7 @@ function Index() {
 
   const saveDefaults = () => { localStorage.setItem(CHARGES_KEY, JSON.stringify(charges)); toast.success("Alíquotas salvas como padrão"); };
 
-  const clear = () => { setProduct(""); setYieldKg(1); setMargin(0); setIngredients([newIngredient()]); toast("Cálculo limpo"); };
+  const clear = () => { setProduct(""); setYieldInput("1"); setMargin(0); setIngredients([newIngredient()]); toast("Cálculo limpo"); };
 
   const saveHistory = () => {
     if (!product.trim()) { toast.error("Informe o nome do produto"); return; }
@@ -89,7 +90,7 @@ function Index() {
   };
 
   const load = (h: Saved) => {
-    setProduct(h.product); setYieldKg(h.yieldKg || 1); setMargin(h.margin); setIngredients(h.ingredients); setCharges(h.charges);
+    setProduct(h.product); setYieldInput((h.yieldKg || 1).toLocaleString("pt-BR")); setMargin(h.margin); setIngredients(h.ingredients); setCharges(h.charges);
     toast(`"${h.product}" carregado`); window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const removeHistory = (id: string) => {
@@ -121,7 +122,7 @@ function Index() {
               <div className="space-y-1.5"><Label htmlFor="product">Nome do produto final</Label>
                 <Input id="product" value={product} onChange={(e) => setProduct(e.target.value)} placeholder="Ex: Doce de goiaba 500g" /></div>
               <div className="space-y-1.5"><Label htmlFor="yield">Rendimento (kg)</Label>
-                <Input id="yield" type="text" inputMode="decimal" value={yieldKg || ""} placeholder="Ex: 2,4" aria-label="Rendimento em kg" onChange={(e) => setYieldKg(num(e.target.value))} /></div>
+                <Input id="yield" type="text" inputMode="decimal" value={yieldInput} placeholder="Ex: 2,4" aria-label="Rendimento em kg" onChange={(e) => setYieldInput(e.target.value)} /></div>
             </div>
 
             <div className="mt-6 space-y-3">
